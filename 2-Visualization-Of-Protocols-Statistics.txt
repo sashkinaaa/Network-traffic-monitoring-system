@@ -1,0 +1,14 @@
+from(bucket: "network")  
+// Взима данни от bucket-а "network" в InfluxDB
+|> range(start: -1m)  
+// Ограничаваме времевия диапазон до последната минута
+|> filter(fn: (r) => r._measurement == "dns_queries")  
+// Филтрираме само измерването (measurement) от точка "dns_queries"
+|> filter(fn: (r) => r._field == "domain")  
+// Взимаме само полето "domain" от записите
+|> group(columns: ["domain"])  
+// Групираме записите по домейн, така че еднаквите домейни се събират заедно
+|> keep(columns: ["_time", "src", "dst", "_value"])  
+// Запазваме само нужните колони: време на запис, източник, дестинация и стойност
+|> rename(columns: {_value: "domain"})  
+// Преименуваме колоната _value на "domain" за по-ясно четене
